@@ -73,68 +73,6 @@
         { duration: 650, delay: index * 28, fill: 'backwards', easing: 'cubic-bezier(.16,1,.3,1)' });
     });
   }
-  const consoleNode = $('[data-console]');
-  const messages = ['AGENTS / REAL WORK_', 'GAMES / OPEN WORLDS_', 'IDEAS INTO SOFTWARE_'];
-  let messageAt = 0, consoleTimer;
-  function scheduleConsole() {
-    clearTimeout(consoleTimer);
-    if (!motion()) return;
-    consoleTimer = setTimeout(() => {
-      consoleNode.textContent = messages[messageAt++ % messages.length]; scheduleConsole();
-    }, 3200);
-  }
-  scheduleConsole();
-
-  const syncWave = () => window.XPWave?.sync();
-
-  // A reversible scroll sequence, separate from the entrance animations below it.
-  const openingSequence = $('[data-opening-scroll]'), opening = $('.opening', openingSequence);
-  const openingHeader = $('.kinetic-header'), motto = $('.display-line--motto', opening);
-  let introTravel = 1, headerHeight = 0, introBaseHeight = 1, introGrowth = 0, lastIntro = -1, lastOffset = -1;
-  function sizeOpening() {
-    headerHeight = openingHeader.offsetHeight;
-    const compact = innerWidth <= 700, gutters = compact ? 17 : 33;
-    introBaseHeight = Math.max(compact ? 550 : 480, innerHeight - headerHeight - gutters);
-    const fullHeight = Math.max(introBaseHeight, innerHeight - (compact ? 9 : 17));
-    introGrowth = fullHeight - introBaseHeight;
-    introTravel = Math.round(Math.min(780, innerHeight * (compact ? .62 : .86)));
-    openingSequence.style.setProperty('--intro-height', fullHeight + 'px');
-    openingSequence.style.setProperty('--intro-offset', introGrowth + 'px');
-    openingSequence.style.setProperty('--intro-full-height', fullHeight + 'px');
-    openingSequence.style.setProperty('--intro-travel', introTravel + 'px');
-    lastIntro = -1; lastOffset = -1; window.XPScroll.request();
-  }
-  new ResizeObserver(sizeOpening).observe(openingHeader);
-  addEventListener('resize', sizeOpening, { passive: true });
-  reduced.addEventListener('change', () => { sizeOpening(); window.XPWave?.sync(); });
-  sizeOpening();
-  window.XPScroll.register('opening-transition', context => {
-    const bounds = openingSequence.getBoundingClientRect();
-    const start = bounds.top + context.y - headerHeight - (context.width <= 700 ? 9 : 17);
-    const distance = Math.max(0, context.y - start);
-    const progress = reduced.matches ? 0 : clamp(distance / (introTravel + introGrowth));
-    const offset = reduced.matches ? 0 : Math.max(0, introGrowth - distance);
-    if (Math.abs(progress - lastIntro) < .0001 && offset === lastOffset) return;
-    const width = bounds.width;
-    return () => {
-      lastIntro = progress;
-      if (offset !== lastOffset) {
-        openingSequence.style.setProperty('--intro-offset', offset.toFixed(2) + 'px'); lastOffset = offset;
-      }
-      opening.style.setProperty('--intro-progress', progress.toFixed(4));
-      opening.style.setProperty('--wave-y', (-progress * 34).toFixed(2) + 'px');
-      opening.style.setProperty('--wave-scale', (1 + progress * .18).toFixed(4));
-      opening.style.setProperty('--wave-opacity', (1 - progress * .15).toFixed(4));
-      opening.style.setProperty('--motto-x', (progress * width * .025).toFixed(2) + 'px');
-      opening.style.setProperty('--motto-y', (-progress * 12).toFixed(2) + 'px');
-      opening.style.setProperty('--motto-turn', (progress * .75).toFixed(3) + 'deg');
-      opening.style.setProperty('--motto-scale', (1 - progress * .1).toFixed(4));
-      opening.style.setProperty('--motto-opacity', (1 - smooth((progress - .6) / .4) * .25).toFixed(4));
-      $('.display-star', motto).style.setProperty('--star-angle', (progress * 300).toFixed(2) + 'deg');
-      window.XPWave?.setProgress(progress);
-    };
-  });
-
   // Keep each game screen and its introduction together as the wall scrolls.
   const walls = $$('[data-wall]').map(section => ({ section, stage: $('.wall-stage', section), gallery: $('.wall-gallery', section),
     entries: $$('[data-game-entry]', section).map(element => ({ element, video: $('video', element) })),
@@ -305,7 +243,7 @@
   function refreshMedia() {
     document.body.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
     if (!motion()) $$('[data-tile-video]').forEach(video => tileVideo(video, false));
-    syncWave(); scheduleConsole(); syncRecordings(); gallerySync.forEach(sync => sync()); window.XPScroll.request();
+    syncRecordings(); gallerySync.forEach(sync => sync()); window.XPScroll.request();
   }
   function openDialog(dialog) {
     if (!dialog || dialog.open) return;
@@ -478,7 +416,7 @@
   $$('[role=tabpanel]').forEach(panel => panelObserver.observe(panel, { attributes: true, attributeFilter: ['hidden'] }));
   document.addEventListener('visibilitychange', refreshMedia);
   reduced.addEventListener('change', refreshMedia);
-  addEventListener('xp-qualitychange', () => { syncWave(); window.XPScroll.request(); });
+  addEventListener('xp-qualitychange', () => { window.XPScroll.request(); });
   function openLinkedProduct() {
     const key = location.hash.startsWith('#xp-') ? location.hash.slice(4) : '';
     openDialog(productDialogs.get(key));
@@ -509,11 +447,13 @@
     toggle.querySelector('i').textContent = stopped ? '▶' : 'Ⅱ';
     toggle.querySelector('span').textContent = label;
     if (!visible || stopped || document.hidden || document.querySelector('dialog[open]')) return;
-    timer = setTimeout(() => go(current + 1, false), 7200);
+    timer = setTimeout(() => go(current + 1, false), 8200);
   }
   function go(index, manual=true) {
     if (manual) stopped = true;
     current = (index + slides.length) % slides.length;
+    reel.dataset.active = current;
+    reel.querySelectorAll('.air-images i').forEach((el,i)=>el.classList.toggle('active',i===current));
     tabs.forEach((tab,i) => {
       const slide = slides[i], btn = slide.querySelector('button');
       const side = (i - current + 4) % 3 - 1;
@@ -527,7 +467,7 @@
       slide.dataset.side = side;
       if (!reduce.matches && old * side === -1) {
         // The wraparound cover passes behind both front covers.
-        const edge = n => 'translateX(' + (91*n) + '%) perspective(calc(var(--size)*1.55)) rotateY(' + (38*n) + 'deg) scale(.80)';
+        const edge = n => 'translateX(' + (87*n) + '%) perspective(calc(var(--size)*1.55)) rotateY(' + (35*n) + 'deg) scale(.71)';
         slide.backMotion = slide.animate([
           { transform:edge(old),zIndex:0,opacity:1 },
           { transform:'translateX(0%) perspective(calc(var(--size)*1.55)) rotateY(0deg) scale(.49)',zIndex:0,opacity:.35 },
@@ -577,13 +517,71 @@
     const i=slides.findIndex(slide=>slide.querySelector('button').dataset.film === e.detail);
     if (i>=0 && i!==current) go(i);
   });
+  const air = reel.querySelector('.air-images');
+  // Account for the opening frame expanding when a visitor jumps to a chapter.
+  let alignTimer;
+  function alignChapter() {
+    const node = document.getElementById(location.hash.slice(1));
+    if (!node || node === reel || reel.contains(node) || node.id === 'top') return;
+    clearTimeout(alignTimer);
+    const settle = () => {
+      const delta = node.getBoundingClientRect().top;
+      if (delta > 29 && delta < Math.max(280, innerHeight*.38) && location.hash==='#'+node.id) {
+        node.scrollIntoView({behavior:'instant',block:'start'});
+      }
+    };
+    alignTimer = setTimeout(settle,reduce.matches ? 100 : 950);
+  }
+  window.addEventListener('hashchange',alignChapter);
+  for (const event of ['wheel','touchstart','pointerdown','keydown']) window.addEventListener(event,()=>clearTimeout(alignTimer),{passive:true});
+  alignChapter();
+  let lastScene = '';
+  function depth(t,range) {
+    const y=reduce.matches ? 0 : Math.max(0, Math.min(window.scrollY,range+window.innerHeight));
+    const key = y.toFixed(1)+'/'+t.toFixed(3);
+    if (key === lastScene) return;
+    lastScene = key;
+    // The far layer travels slowest. The front image moves independently inside its frame.
+    air.style.setProperty('--drift', (y*.31).toFixed(2)+'px');
+    reel.style.setProperty('--wing-y', (Math.min(1,y/(range+130))*26).toFixed(2)+'px');
+    reel.style.setProperty('--focus-blur', (2.3+2.5*t).toFixed(2)+'px');
+    reel.style.setProperty('--lens', (1.024+.064*t).toFixed(3));
+    reel.style.setProperty('--look-y', (t*2.1).toFixed(2)+'%');
+    reel.style.setProperty('--wing-opacity', (.78-.26*t).toFixed(3));
+  }
+  const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  function light(x,y) {
+    reel.style.setProperty('--light-x',(50+x*44).toFixed(1)+'%');
+    reel.style.setProperty('--light-y',(50+y*38).toFixed(1)+'%');
+    reel.style.setProperty('--pan',(x*1.0).toFixed(2)+'%');
+    reel.style.setProperty('--air-pan',(-x*2.8).toFixed(2)+'%');
+  }
+  rail.addEventListener('pointermove',e=>{
+    if (reduce.matches || !fine.matches || e.buttons) return;
+    const box=rail.getBoundingClientRect();
+    light((e.clientX-box.left)/box.width*2-1,(e.clientY-box.top)/box.height*2-1);
+  });
+  rail.addEventListener('pointerleave',()=>light(0,0));
+  const sections = [...document.querySelectorAll('.guide-head,.case-map a,.tech-essay,.field-cases>article,.project-index article,.experience article')];
+  const reveal = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      if (!reduce.matches && entry.boundingClientRect.top>0) entry.target.animate(
+        [{opacity:.55,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:640,easing:'cubic-bezier(.2,.74,.2,1)'});
+      reveal.unobserve(entry.target);
+    }
+  }, {rootMargin:'0px 0px 3% 0px'});
+  sections.forEach(node=>reveal.observe(node));
+
   function resize() {
     frame=0;
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     const start=small.matches ? vw*.71 : Math.min(vw*.52,vh*.90);
     const end=small.matches ? vw*.87 : Math.min(vw*.78,vh*1.40);
-    const range=reel.getBoundingClientRect().top + window.scrollY + reel.querySelector('.reel-top').offsetHeight;
+    const range=rail.getBoundingClientRect().top + window.scrollY;
     const t=reduce.matches ? 0 : Math.max(0,Math.min(1,window.scrollY/Math.max(1,range-8)));
+    depth(t,range);
     const width=(start+(end-start)*t*t*(3-2*t)).toFixed(2)+'px';
     if (width !== reel.style.getPropertyValue('--size')) reel.style.setProperty('--size',width);
   }
