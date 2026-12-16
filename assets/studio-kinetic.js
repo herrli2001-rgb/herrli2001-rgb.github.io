@@ -324,8 +324,7 @@
   };
   const film = $('#film-dialog'), filmVideo = $('video', film);
   const grades = $('[data-quality-picker]', film), status = $('[data-buffer]',film);
-  let selectedFilm, preferredGrade = navigator.connection?.saveData ||
-    (navigator.connection?.downlink && navigator.connection.downlink < 3) ? 'lite' : 'hd';
+  let selectedFilm, preferredGrade = 'lite';
   function message(text) { status.textContent = text; }
   function playEdition(grade, start = 0) {
     const data = films[selectedFilm];
