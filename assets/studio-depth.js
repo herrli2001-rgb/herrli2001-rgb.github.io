@@ -177,7 +177,7 @@
   addEventListener('scroll', () => preview.classList.remove('is-open'), { passive: true });
   const previewAssets = {
     bot: ['assets/products/xp-bot-workspace.webp', 'XP BOT'],
-    studio: ['assets/studio/xp-home.png', 'XP STUDIO'],
+
     director: ['assets/products/xp-director-storyboard.webp', 'XP DIRECTOR'],
     dream: ['assets/portfolio/dream-campus.webp', 'DREAM SCHOOL'],
     sakura: ['assets/portfolio/sakura-street.webp', '樱花小镇']

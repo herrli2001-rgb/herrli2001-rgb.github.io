@@ -24,6 +24,7 @@ B 端业务处理
 知识库解析 Word、PDF，处理图片 OCR 和视频语音转写。按片段建立向量索引，保留原文出处，支持多轮追问、回查和 Skill 联动。
 100 条黄金测试集由业务问卷与资深业务经理任务各贡献 50%，含 14 条红线和 20 条边界及长尾用例。样本包含问题、参考答案、证据片段，覆盖单文档、跨文档、多轮追问和证据不足。
 以 Recall@5、引用准确率和答案正确率分别检查证据召回、引用支持和答案事实。将红线和代表性用例纳入版本回归，每周选取 10–20 条探索用例，复现问题后补入回归集。
+桌面端使用 Electron、Node.js 和 DeepSeek Harness。通过 MCP 访问本地 FastAPI 知识服务，以 SQLite FTS5、精确编号和 Qdrant 语义召回做加权 RRF 融合，支持原文与关联图片回查。
 产品官网：https://xp-bot.cn/
 产品方案：https://herr-li.com/docs/xp-bot-technical.html
 
@@ -43,9 +44,11 @@ XP Director｜全栈开发｜2026.10—至今
 
 独立游戏｜策划与开发｜2026.07—至今
 使用 Blender 编辑与整理场景资产，结合 Tripo 生成和迭代三维模型，在 Godot、Unity 验证玩法、交互与镜头。
+颐和园《雨霁·湖山行》4.8 使用 Unreal Engine 5.8.4、C++、Blender 和 Python 制作可探索的园林，以 Nanite、单层水材质和 Lumen 表现晴雨雪变化。https://herr-li.com/#rain-garden
+暗潮行动 1.3 使用 Three.js、WebGL 2 和 Blender 制作，以 22 根骨骼和 14 段动作呈现角色移动，Vite 与 Node.js 打包单文件离线版。https://herr-li.com/#undertow
 Dream School 使用 Godot 与 GDScript。包含剧情任务、自由探索、规则驱动的 NPC 日程、载具、昼夜天气与存档。
 樱花小镇使用 Unity 与 C#，以烟花祭串联居民、物资与同伴。实现剧情门控、同伴跟随及状态持久化。
-两款游戏均提供可玩版本，第三款基于 Unreal Engine 5 的游戏开发中。
+影像作品包含《颐和园》《这里是湖南》及《暗潮行动》实机演示。https://herr-li.com/#films
 Dream School：https://github.com/herrli2001-rgb/game-releases/releases/tag/dream-school-windows-2026-11-13
 樱花小镇：https://github.com/herrli2001-rgb/game-releases/releases/tag/sakura-town-windows-2026-10-25
 游戏发布库：https://github.com/herrli2001-rgb/game-releases/releases
