@@ -323,6 +323,42 @@
     sakura: ['樱花小镇 · 完整宣传片', 'assets/portfolio/sakura-pv.mp4', 'assets/portfolio/sakura-poster.webp']
   };
   const film = $('#film-dialog'), filmVideo = $('video', film);
+  const grades = $('[data-quality-picker]', film), status = $('[data-buffer]',film);
+  let selectedFilm, preferredGrade = navigator.connection?.saveData ||
+    (navigator.connection?.downlink && navigator.connection.downlink < 3) ? 'lite' : 'hd';
+  function message(text) { status.textContent = text; }
+  function playEdition(grade, start = 0) {
+    const data = films[selectedFilm];
+    const hasLite = data[1].startsWith('assets/films/');
+    grades.hidden = !hasLite;
+    const lite = hasLite && grade === 'lite';
+    const file = lite ? data[1].replace('.mp4','-lite.mp4') : data[1];
+    $$('[data-video-grade]',grades).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.videoGrade === grade)));
+    $('.video-error').hidden = true;
+    $('[data-video-link]').href = file;
+    filmVideo.poster = data[2];
+    filmVideo.src = file;
+    filmVideo.load();
+    if (start > 0) filmVideo.currentTime = start;
+    message('正在加载影片…');
+    filmVideo.play().catch(e => { if (e.name === 'NotAllowedError') message('点击播放键开始观看'); });
+  }
+  grades.addEventListener('click', e => {
+    const btn = e.target.closest('[data-video-grade]');
+    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    preferredGrade = btn.dataset.videoGrade;
+    playEdition(preferredGrade, filmVideo.ended ? 0 : filmVideo.currentTime);
+  });
+  filmVideo.addEventListener('waiting',()=>message(!grades.hidden && preferredGrade === 'hd' ? '正在缓冲，可切换流畅版' : '正在缓冲…'));
+  filmVideo.addEventListener('playing',()=>message('正在播放'));
+  filmVideo.addEventListener('pause',()=>{ if (film.open && !filmVideo.ended) message('已暂停'); });
+  filmVideo.addEventListener('ended',()=>message('播放结束'));
+  filmVideo.addEventListener('error',()=>message('未能加载影片'));
+  film.addEventListener('close',()=>{
+    if (film.open) return;
+    filmVideo.removeAttribute('src');
+    filmVideo.load();
+  });
   const productDialogs = new Map([
     ['bot', $('#bot-product-dialog')],
 
@@ -342,9 +378,10 @@
     else if (button.matches('[data-case]')) openDialog($('#' + button.dataset.case + '-case'));
     else if (button.matches('[data-film]')) {
       const data = films[button.dataset.film]; if (!data) return;
-      $('#film-title').textContent = data[0]; filmVideo.src = data[1]; filmVideo.poster = data[2];
-      $('[data-video-link]').href = data[1]; $('.video-error').hidden = true;
-      openDialog(film); filmVideo.load(); filmVideo.play().catch(() => {});
+      $('#film-title').textContent = data[0];
+      selectedFilm = button.dataset.film;
+      openDialog(film);
+      playEdition(preferredGrade);
     }
     else if (button.matches('[data-close]')) button.closest('dialog').close();
     else if (button.matches('[data-image]')) {
