@@ -633,6 +633,7 @@
   }));
   const reduce = matchMedia('(prefers-reduced-motion:reduce)');
   const cap = t=>Math.min(1,Math.max(0,t));
+  const scenes = all('.editorial-statement,.about-top,.project-links>a,.experience>article,.education-row,.project-index>article,.contact-chapter');
   const extras = all('.skill-line,.experience-timings>div');
   const trace = document.querySelector('.live-trace'), choices=all('.live-trace input');
   const steps = all('[data-phase]');
@@ -745,6 +746,13 @@
         const t=cap((h-box.top)/(h+box.height));
         if(box.top<h+100&&box.bottom>-100)updates.push(()=>preview(.2+19.45*t));
       }
+    }
+    for(const scene of scenes){
+      const box=scene.getBoundingClientRect();
+      if(box.top>h+60 || box.bottom < -60)continue;
+      const t=cap((h-box.top)/(h+box.height));
+      set(scene,'--travel',Math.sin(Math.PI*(t-.5)).toFixed(3));
+      if(scene.id==='contact')set(scene,'--remaining',cap((box.bottom-h)/box.height).toFixed(3));
     }
     for(const item of extras){
       const box=item.getBoundingClientRect();

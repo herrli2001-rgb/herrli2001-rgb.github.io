@@ -698,3 +698,27 @@ body.contrasted { --ink:#1d1e20; --bg:#fafafa; --line:#27282a; --red:#dedfe1; ba
 }
 @media(max-width:850px){.tech-steps button{padding:7px 10px 7px 15px}.tech-essay .tech-steps small{font-size:12px}.tech-shots button:after{font-size:11px;padding:14px 6px 6px}.field-body summary:is(:hover,:focus-visible){box-shadow:none}}
 
+
+/* Continue the original scenes' motion through the middle of the viewport. */
+@media(prefers-reduced-motion:no-preference){
+  :is(.about-top,.editorial-statement)>:first-child{translate:0 calc(var(--travel,0) * min(3.4vw,52px))}
+  :is(.about-top,.editorial-statement)>div{translate:0 calc(var(--travel,0) * max(-2.2vw,-34px))}
+  :is(.project-links>a,.education-row,.experience>article){--step:12px}
+  :is(.project-links>a,.education-row,.experience>article)>:first-child{translate:0 calc(var(--travel,0) * var(--step))}
+  :is(.project-links>a,.education-row,.experience>article)>:last-child{translate:0 calc(var(--travel,0) * var(--step) * -.55)}
+  .project-links>a>strong,.project-links>a>span{display:block}
+  .project-links>a>strong,.experience h4,.education-row h4,.result-band strong{transform-origin:left;transition:scale .32s}
+  .project-links>a:hover strong,.experience>article:hover h4,.education-row:hover h4,.result-band>div:hover strong{scale:1.035}
+  .contact-title{scale:calc(1 - var(--remaining,0) * .15)}
+  .contact-email{translate:0 calc(28px * var(--remaining,0))}
+  .contact-title .display-star{transform:rotate(calc(200deg * var(--remaining,0)))}
+  @media(max-width:850px){
+   :is(.project-links>a,.education-row,.experience>article){--step:5px}
+   :is(.about-top,.editorial-statement)>:first-child{translate:0 calc(var(--travel,0) * 12px)}
+   :is(.about-top,.editorial-statement)>div{translate:0 calc(var(--travel,0) * -8px)}
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .project-index>article .record-no{translate:calc(var(--travel,0) * 16px) 0}
+  .project-index>article .record-actions{translate:0 calc(var(--travel,0) * -12px)}
+}
