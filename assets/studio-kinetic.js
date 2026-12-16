@@ -527,10 +527,10 @@
       slide.dataset.side = side;
       if (!reduce.matches && old * side === -1) {
         // The wraparound cover passes behind both front covers.
-        const edge = n => 'perspective(100vw) translateX(' + (91*n) + '%) rotateY(' + (-32*n) + 'deg) scale(.78)';
+        const edge = n => 'translateX(' + (91*n) + '%) perspective(calc(var(--size)*1.55)) rotateY(' + (38*n) + 'deg) scale(.80)';
         slide.backMotion = slide.animate([
           { transform:edge(old),zIndex:0,opacity:1 },
-          { transform:'perspective(100vw) translateX(0%) rotateY(0deg) scale(.49)',zIndex:0,opacity:.35 },
+          { transform:'translateX(0%) perspective(calc(var(--size)*1.55)) rotateY(0deg) scale(.49)',zIndex:0,opacity:.35 },
           { transform:edge(side),zIndex:0,opacity:1 }
         ], {duration:680,easing:'ease-in-out'});
       }

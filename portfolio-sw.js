@@ -1,16 +1,16 @@
 // Keep only public portfolio files. Pass videos, range requests and other pages through.
-const cacheName = 'herr-li-portfolio-v1';
+const cacheName = 'herr-li-portfolio-v2';
 const core = [
   "/",
   "/assets/studio-kinetic.css?v=resume-20261113",
   "/assets/studio-opening.css?v=white-performance-20261107",
   "/assets/studio-runtime.js?v=white-performance-20261107",
   "/assets/studio-wave.js?v=white-performance-20261107",
-  "/assets/studio-kinetic.js?v=orbit-1216f",
+  "/assets/studio-kinetic.js?v=curve-1216g",
   "/assets/studio-products.js?v=resume-20261113",
   "/assets/studio-depth.css?v=white-performance-20261107",
   "/assets/studio-depth.js?v=portfolio-1216d",
-  "/assets/studio-evidence.css?v=orbit-1216f"
+  "/assets/studio-evidence.css?v=curve-1216g"
 ];
 const extras = [
   "/assets/films/yiheyuan.webp",
@@ -29,7 +29,7 @@ self.addEventListener('install', event => {
   })());
 });
 
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => event.waitUntil(Promise.all([self.clients.claim(), caches.delete('herr-li-portfolio-v1')])));
 
 async function backup(cache, key) {
   const hit = await cache.match(key);
