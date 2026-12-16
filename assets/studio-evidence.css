@@ -299,3 +299,43 @@
     transform: none !important;
   }
 }
+
+/* Commerce case studies */
+.case-jumps { display:flex; flex-wrap:wrap; gap:12px 26px; margin-top:24px; }
+.case-jumps a,.experience .field-link { display:inline-block; font:600 15px/1.7 var(--sans); border-bottom:1px solid currentColor; }
+.experience .field-link { margin-top:12px; }
+.field-cases { border-top:1px solid var(--line); font-family:var(--sans); color:var(--ink); }
+.field-cases article { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:6vw; padding:clamp(44px,5vw,96px) 5vw; scroll-margin-top:32px; }
+.field-cases article + article { border-top:1px solid var(--line); }
+.field-summary .mono,.field-role { font-size:13px; line-height:1.6; }
+.field-summary h3 { font:650 clamp(28px,3.65vw,66px)/1.22 var(--sans); letter-spacing:-.05em; margin:18px 0 28px; }
+.field-stat { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px clamp(14px,2vw,40px); }
+.field-stat strong { font:700 clamp(80px,9vw,166px)/.92 var(--sans); letter-spacing:-.075em; }
+.field-stat small { font-size:.5em; letter-spacing:-.05em; }
+.field-stat .field-bound { margin-left: clamp(-28px,-1.25vw,-8px); font-weight:650; }
+.field-stat span,.field-delta { font-size:clamp(14px,1.2vw,20px); line-height:1.6; }
+.field-delta { margin-top:22px; text-wrap:balance; }
+.field-delta b { white-space:nowrap; }
+.field-body { line-height:1.85; font-size:clamp(16px,1.28vw,22px); max-width:48rem; }
+.field-role { font-weight:600; margin-bottom:18px; }
+.field-body > p + p { margin-bottom:28px; }
+.field-body details { border-top:1px solid var(--line); }
+.field-body details:last-child { border-bottom:1px solid var(--line); }
+.field-body summary { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 0; cursor:pointer; font-weight:650; line-height:1.55; list-style:none; }
+.field-body summary::-webkit-details-marker { display:none; }
+.field-body summary::after { content:"+"; font:400 24px/1 var(--mono); }
+.field-body details[open] summary::after { content:"−"; }
+.field-body details p { font-size:max(.91em,15px); opacity:.85; padding:0 1.5em 18px 0; }
+.field-body summary:hover,.case-jumps a:hover,.experience .field-link:hover { text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:800px) {
+  .field-cases article { grid-template-columns:1fr; gap:26px; padding:36px 6vw; }
+  .field-summary h3 { margin:12px 0 18px; }
+  .field-role { margin-bottom:10px; }
+  .field-body > p + p { margin-bottom:18px; }
+  .field-body details p { padding-right:0; }
+  .field-delta { margin-top:16px; }
+  .case-jumps { gap:12px 16px; }
+  .case-jumps a { font-size:14px; }
+}
+
+.product-evidence.workflow-evidence { grid-template-columns: repeat(2, minmax(0,1fr)); }
