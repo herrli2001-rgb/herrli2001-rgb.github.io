@@ -14,20 +14,17 @@
   };
 
   // White is the new default, including visitors with a legacy yellow preference.
-  const contrast = $('.contrast-toggle'), themeKey = 'xp-theme-v2';
+  const contrast = $('.contrast-toggle');
   function setTheme(paper) {
     document.body.classList.toggle('contrasted', paper);
     document.body.classList.toggle('theme-yellow', !paper);
     contrast.setAttribute('aria-pressed', String(paper));
-    contrast.title = paper ? '切换为暖黄色' : '切换为白色';
+    contrast.title = paper ? '切换为暖黄色' : '切换为灰白色';
     $('meta[name="theme-color"]').content = paper ? '#ffffff' : '#f4c95d';
   }
-  let paper = true;
-  try { paper = localStorage.getItem(themeKey) !== 'yellow'; } catch {}
-  setTheme(paper);
+  setTheme(true);
   contrast.addEventListener('click', () => {
     const white = !document.body.classList.contains('contrasted'); setTheme(white);
-    try { localStorage.setItem(themeKey, white ? 'white' : 'yellow'); } catch {}
   });
 
   // Rolling type: measured display faces turn into italic faces, glyph by glyph.
@@ -330,6 +327,9 @@
     const data = films[selectedFilm];
     const hasLite = data[1].startsWith('assets/films/');
     grades.hidden = !hasLite;
+    film.querySelector('.film-steps').hidden = !hasLite;
+    $('#film-title').textContent = data[0];
+    film.dispatchEvent(new CustomEvent('filmchange',{detail:selectedFilm}));
     const lite = hasLite && grade === 'lite';
     const file = lite ? data[1].replace('.mp4','-lite.mp4') : data[1];
     $$('[data-video-grade]',grades).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.videoGrade === grade)));
@@ -342,6 +342,13 @@
     message('正在加载影片…');
     filmVideo.play().catch(e => { if (e.name === 'NotAllowedError') message('点击播放键开始观看'); });
   }
+  const highlights = $$('.reel [data-film]').map(btn=>btn.dataset.film);
+  film.querySelectorAll('[data-step]').forEach(btn => btn.onclick = () => {
+    const i = highlights.indexOf(selectedFilm);
+    if (i < 0) return;
+    selectedFilm = highlights[(i+Number(btn.dataset.step)+highlights.length)%highlights.length];
+    playEdition(preferredGrade);
+  });
   grades.addEventListener('click', e => {
     const btn = e.target.closest('[data-video-grade]');
     if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
@@ -482,7 +489,7 @@
   refreshMedia();
 })();
 
-// Selected films use a scrollable track so touch, keyboard and buttons share one position.
+// Three covers rotate through the left, front and right positions.
 (() => {
   const reel = document.querySelector('.reel');
   if (!reel) return;
@@ -493,55 +500,104 @@
   const toggle = reel.querySelector('[data-pause]');
   const film = document.getElementById('film-dialog');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const small = matchMedia('(max-width:800px)');
   let current = 0, visible = false, stopped = reduce.matches, timer, frame;
   function schedule() {
     clearTimeout(timer);
-    toggle.setAttribute('aria-label', stopped ? '继续轮播' : '暂停轮播');
-    toggle.textContent = stopped ? '▶' : 'Ⅱ';
+    const label = stopped ? '自动轮播' : '暂停轮播';
+    toggle.setAttribute('aria-label',label);
+    toggle.querySelector('i').textContent = stopped ? '▶' : 'Ⅱ';
+    toggle.querySelector('span').textContent = label;
     if (!visible || stopped || document.hidden || document.querySelector('dialog[open]')) return;
     timer = setTimeout(() => go(current + 1, false), 7200);
   }
-  function update(index) {
-    current = index;
-    tabs.forEach((tab,i) => {
-      titles[i].hidden = index !== i;
-      slides[i].inert = index !== i;
-      if (i === index) tab.setAttribute('aria-current','true');
-      else tab.removeAttribute('aria-current');
-    });
-    reel.querySelector('[data-count]').textContent = String(index+1).padStart(2,'0') + ' / 03';
-  }
-  function go(index,manual = true) {
+  function go(index, manual=true) {
     if (manual) stopped = true;
-    const n = (index + slides.length) % slides.length;
-    rail.scrollTo({left: rail.clientWidth*n, behavior: reduce.matches || Math.abs(n-current)>1 ? 'instant' : 'smooth'});
+    current = (index + slides.length) % slides.length;
+    tabs.forEach((tab,i) => {
+      const slide = slides[i], btn = slide.querySelector('button');
+      const side = (i - current + 4) % 3 - 1;
+      const old = Number(slide.dataset.side);
+      titles[i].hidden = side !== 0;
+      if (side === 0) tab.setAttribute('aria-current','true');
+      else tab.removeAttribute('aria-current');
+      btn.setAttribute('aria-label', (side ? '切换至' : '播放') + titles[i].querySelector('h2').textContent);
+      if (old === side) return;
+      slide.backMotion?.cancel();
+      slide.dataset.side = side;
+      if (!reduce.matches && old * side === -1) {
+        // The wraparound cover passes behind both front covers.
+        const edge = n => 'perspective(100vw) translateX(' + (91*n) + '%) rotateY(' + (-32*n) + 'deg) scale(.78)';
+        slide.backMotion = slide.animate([
+          { transform:edge(old),zIndex:0,opacity:1 },
+          { transform:'perspective(100vw) translateX(0%) rotateY(0deg) scale(.49)',zIndex:0,opacity:.35 },
+          { transform:edge(side),zIndex:0,opacity:1 }
+        ], {duration:680,easing:'ease-in-out'});
+      }
+    });
+    reel.querySelector('[data-count]').textContent = '0'+(current+1)+' / 03';
     schedule();
   }
-  rail.addEventListener('scroll', () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      const n = Math.max(0,Math.min(slides.length-1,Math.round(rail.scrollLeft / rail.clientWidth)));
-      if (n !== current) update(n);
-    });
-  },{passive:true});
-  tabs.forEach((tab,i) => tab.addEventListener('click', () => go(i)));
+  tabs.forEach((tab,i) => tab.onclick = () => go(i));
   reel.querySelector('[data-prev]').onclick = () => go(current-1);
   reel.querySelector('[data-next]').onclick = () => go(current+1);
   toggle.onclick = () => { stopped = !stopped; schedule(); };
   reel.addEventListener('keydown', e => {
     if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
     e.preventDefault();
-    if (rail.contains(e.target)) rail.focus({preventScroll:true});
     go(current + (e.key === 'ArrowRight' ? 1 : -1));
+    if (rail.contains(e.target)) slides[current].querySelector('button').focus({preventScroll:true});
   });
-  rail.addEventListener('pointerdown', () => { stopped = true; schedule(); },{passive:true});
-  rail.addEventListener('focusin', () => {stopped = true; schedule()});
-  film.addEventListener('close',schedule);
+  let pointer, ignoreClick = false;
+  rail.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    pointer = {x:e.clientX,y:e.clientY};
+    ignoreClick = false;
+    clearTimeout(timer);
+    e.target.setPointerCapture(e.pointerId);
+  });
+  rail.addEventListener('pointercancel', () => { pointer=null; schedule(); });
+  rail.addEventListener('pointerup', e => {
+    if (!pointer || !e.isPrimary) return;
+    const dx = e.clientX-pointer.x, dy = e.clientY-pointer.y;
+    pointer=null;
+    if (Math.abs(dx)>32 && Math.abs(dx)>Math.abs(dy)) {
+      ignoreClick=true;
+      go(current+(dx<0 ? 1 : -1));
+    } else schedule();
+  });
+  rail.addEventListener('click', e => {
+    const i = slides.indexOf(e.target.closest('.reel-shot'));
+    if (i < 0) return;
+    if (ignoreClick && e.detail) { ignoreClick=false; e.stopPropagation(); return; }
+    if (i !== current) { e.stopPropagation(); go(i); }
+  });
+  rail.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { stopped=true; schedule(); } });
+  film.addEventListener('filmchange', e => {
+    const i=slides.findIndex(slide=>slide.querySelector('button').dataset.film === e.detail);
+    if (i>=0 && i!==current) go(i);
+  });
+  function resize() {
+    frame=0;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const start=small.matches ? vw*.71 : Math.min(vw*.52,vh*.90);
+    const end=small.matches ? vw*.87 : Math.min(vw*.78,vh*1.40);
+    const range=reel.getBoundingClientRect().top + window.scrollY + reel.querySelector('.reel-top').offsetHeight;
+    const t=reduce.matches ? 0 : Math.max(0,Math.min(1,window.scrollY/Math.max(1,range-8)));
+    const width=(start+(end-start)*t*t*(3-2*t)).toFixed(2)+'px';
+    if (width !== reel.style.getPropertyValue('--size')) reel.style.setProperty('--size',width);
+  }
+  function queue() { if (!frame) frame=requestAnimationFrame(resize); }
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  resize();
   new MutationObserver(schedule).observe(film,{attributes:true,attributeFilter:['open']});
   new IntersectionObserver(([entry]) => { visible=entry.isIntersecting; schedule(); },{threshold:.25}).observe(rail);
   document.addEventListener('visibilitychange',schedule);
-  reduce.addEventListener('change',() => { stopped=reduce.matches; schedule(); });
+  reduce.addEventListener('change',() => { stopped=reduce.matches; schedule(); queue(); });
+  go(0,false);
+
+
   function followNote() {
     if (location.hash !== '#hunan-film') return;
     const note = document.getElementById('hunan-film');
@@ -550,6 +606,6 @@
   }
   window.addEventListener('hashchange',followNote);
   reel.querySelector('a[href="#hunan-film"]').addEventListener('click',()=>{document.getElementById('hunan-film').open=true;});
-  update(0); schedule();
+
   followNote();
 })();
