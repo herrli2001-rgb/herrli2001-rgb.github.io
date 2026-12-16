@@ -179,12 +179,14 @@
     bot: ['assets/products/xp-bot-workspace.webp', 'XP BOT'],
 
     director: ['assets/products/xp-director-storyboard.webp', 'XP DIRECTOR'],
+    yiheyuan: ['assets/films/yiheyuan.webp', '颐和园'],
+    undertow: ['assets/films/undertow.webp', '暗潮行动'],
     dream: ['assets/portfolio/dream-campus.webp', 'DREAM SCHOOL'],
     sakura: ['assets/portfolio/sakura-street.webp', '樱花小镇']
   };
   function updatePreview(state, event) {
     if (state.kind !== 'record') return;
-    const title = $('.record-title', state.node), key = title.dataset.project || title.dataset.case, asset = previewAssets[key];
+    const title = $('.record-title', state.node), key = title.dataset.project || title.dataset.case || title.dataset.film, asset = previewAssets[key];
     if (!asset) return;
     const image = $('img', preview);
     if (image.getAttribute('src') !== asset[0]) image.src = asset[0];
