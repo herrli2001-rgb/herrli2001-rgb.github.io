@@ -85,53 +85,16 @@
   }
   scheduleConsole();
 
-  const syncWave = () => window.XPWave?.sync();
-
-  // A reversible scroll sequence, separate from the entrance animations below it.
-  const openingSequence = $('[data-opening-scroll]'), opening = $('.opening', openingSequence);
-  const openingHeader = $('.kinetic-header'), motto = $('.display-line--motto', opening);
-  let introTravel = 1, headerHeight = 0, introBaseHeight = 1, introGrowth = 0, lastIntro = -1, lastOffset = -1;
-  function sizeOpening() {
-    headerHeight = openingHeader.offsetHeight;
-    const compact = innerWidth <= 700, gutters = compact ? 17 : 33;
-    introBaseHeight = Math.max(compact ? 550 : 480, innerHeight - headerHeight - gutters);
-    const fullHeight = Math.max(introBaseHeight, innerHeight - (compact ? 9 : 17));
-    introGrowth = fullHeight - introBaseHeight;
-    introTravel = Math.round(Math.min(780, innerHeight * (compact ? .62 : .86)));
-    openingSequence.style.setProperty('--intro-height', fullHeight + 'px');
-    openingSequence.style.setProperty('--intro-offset', introGrowth + 'px');
-    openingSequence.style.setProperty('--intro-full-height', fullHeight + 'px');
-    openingSequence.style.setProperty('--intro-travel', introTravel + 'px');
-    lastIntro = -1; lastOffset = -1; window.XPScroll.request();
-  }
-  new ResizeObserver(sizeOpening).observe(openingHeader);
-  addEventListener('resize', sizeOpening, { passive: true });
-  reduced.addEventListener('change', () => { sizeOpening(); window.XPWave?.sync(); });
-  sizeOpening();
-  window.XPScroll.register('opening-transition', context => {
-    const bounds = openingSequence.getBoundingClientRect();
-    const start = bounds.top + context.y - headerHeight - (context.width <= 700 ? 9 : 17);
-    const distance = Math.max(0, context.y - start);
-    const progress = reduced.matches ? 0 : clamp(distance / (introTravel + introGrowth));
-    const offset = reduced.matches ? 0 : Math.max(0, introGrowth - distance);
-    if (Math.abs(progress - lastIntro) < .0001 && offset === lastOffset) return;
-    const width = bounds.width;
+  // The carousel leads directly into the original moving type.
+  const heading = $('.opening-sequence'), star = $('.display-star',heading);
+  window.XPScroll.register('motto-scroll',({height,width})=>{
+    const {top,bottom}=heading.getBoundingClientRect();
+    if (bottom<0 || top>height) return;
+    const p=reduced.matches ? .5 : clamp((height-top)/(height+bottom-top));
     return () => {
-      lastIntro = progress;
-      if (offset !== lastOffset) {
-        openingSequence.style.setProperty('--intro-offset', offset.toFixed(2) + 'px'); lastOffset = offset;
-      }
-      opening.style.setProperty('--intro-progress', progress.toFixed(4));
-      opening.style.setProperty('--wave-y', (-progress * 34).toFixed(2) + 'px');
-      opening.style.setProperty('--wave-scale', (1 + progress * .18).toFixed(4));
-      opening.style.setProperty('--wave-opacity', (1 - progress * .15).toFixed(4));
-      opening.style.setProperty('--motto-x', (progress * width * .025).toFixed(2) + 'px');
-      opening.style.setProperty('--motto-y', (-progress * 12).toFixed(2) + 'px');
-      opening.style.setProperty('--motto-turn', (progress * .75).toFixed(3) + 'deg');
-      opening.style.setProperty('--motto-scale', (1 - progress * .1).toFixed(4));
-      opening.style.setProperty('--motto-opacity', (1 - smooth((progress - .6) / .4) * .25).toFixed(4));
-      $('.display-star', motto).style.setProperty('--star-angle', (progress * 300).toFixed(2) + 'deg');
-      window.XPWave?.setProgress(progress);
+      heading.style.setProperty('--motto-x', ((.5-p)*width*.085)+'px');
+      heading.style.setProperty('--motto-scale', String(1-Math.abs(.5-p)*.18));
+      star.style.setProperty('--star-angle',(360*p)+'deg');
     };
   });
 
@@ -306,7 +269,7 @@
   function refreshMedia() {
     document.body.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
     if (!motion()) $$('[data-tile-video]').forEach(video => tileVideo(video, false));
-    syncWave(); scheduleConsole(); syncRecordings(); gallerySync.forEach(sync => sync()); window.XPScroll.request();
+    scheduleConsole(); syncRecordings(); gallerySync.forEach(sync => sync()); window.XPScroll.request();
   }
   function openDialog(dialog) {
     if (!dialog || dialog.open) return;
@@ -479,7 +442,7 @@
   $$('[role=tabpanel]').forEach(panel => panelObserver.observe(panel, { attributes: true, attributeFilter: ['hidden'] }));
   document.addEventListener('visibilitychange', refreshMedia);
   reduced.addEventListener('change', refreshMedia);
-  addEventListener('xp-qualitychange', () => { syncWave(); window.XPScroll.request(); });
+  addEventListener('xp-qualitychange', () => { window.XPScroll.request(); });
   function openLinkedProduct() {
     const key = location.hash.startsWith('#xp-') ? location.hash.slice(4) : '';
     openDialog(productDialogs.get(key));
@@ -659,33 +622,138 @@
   followNote();
 })();
 
-// Follow the existing scroll scheduler. Only the new case studies need extra planes.
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const panels = Array.from(document.querySelectorAll('.tech-essay, .field-cases>article'), el => ({
-    el, summary:el.querySelector('.field-summary'), body:el.querySelector('.field-body')
+
+// Reversible motion. Read the positions of anchors, animate their children.
+(()=>{
+  const all = s => Array.from(document.querySelectorAll(s));
+  const chapters = all('.tech-essay,.field-cases>article').map(node=>({
+    node, columns:Array.from(node.children).filter(n=>n.matches('.field-summary,.field-body')),
+    rows:Array.from(node.querySelectorAll('.field-body details')),
+    shots:Array.from(node.querySelectorAll('.tech-shots button'))
   }));
-  const clamp = v => Math.min(1,Math.max(0,v));
-  window.XPScroll.register('case-depth', ({width,height}) => {
-    const state = panels.map(({el,summary,body}) => {
-      const {top,bottom} = el.getBoundingClientRect();
-      if (top > height + 160 || bottom < -160) return null;
-      const compact = width <= 800;
-      const progress = reduce.matches ? 1 : clamp((height - top) / (height * .74));
-      const t = (1-progress)**2;
-      const parallax = reduce.matches || compact ? 0 : clamp((height*.3-top)/height)*Math.min(height*.09,74);
-      return {el,summary,body,dy:t*(compact?32:84),offset:parallax,t};
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+  const cap = t=>Math.min(1,Math.max(0,t));
+  const extras = all('.skill-line,.experience-timings>div');
+  const trace = document.querySelector('.live-trace'), choices=all('.live-trace input');
+  const steps = all('[data-phase]');
+  let chosen=false, pinned=false;
+  trace.addEventListener('click',()=>chosen=true);
+  trace.addEventListener('change',()=>chosen=true);
+  steps.forEach(button=>{
+    const detail=document.getElementById(button.getAttribute('aria-controls'));
+    const sync=()=>button.setAttribute('aria-expanded',String(detail.open));
+    sync();
+    detail.addEventListener('toggle',sync);
+    button.addEventListener('click',()=>{
+      detail.open=true;
+      const heading=detail.querySelector('summary');
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'center'});
     });
-    return () => {
-      for (const row of state) {
-        if (!row) continue;
-        const {el,summary,body,dy,offset,t}=row;
-        summary.style.setProperty('--summary-y', (offset-dy*.32).toFixed(1)+'px');
-        body.style.setProperty('--details-y', dy.toFixed(1)+'px');
-        el.style.setProperty('--case-reveal', (1-t).toFixed(3));
-      }
-    };
   });
-  reduce.addEventListener('change',()=>window.XPScroll.request());
-  window.XPScroll.request();
+  const clip=document.querySelector('[data-cut]'), slider=document.getElementById('cut-range');
+  const clock=slider.previousElementSibling;
+  let target=0,loading=false,lastSeek=-1;
+  // A local blob also allows accurate seeking on hosts without HTTP ranges.
+  async function loadPreview(){
+    loading=true;
+    const path='assets/films/hunan-lite.mp4';
+    try{
+      const response=await fetch(path);
+      if(!response.ok)throw Error('preview');
+      clip.src=URL.createObjectURL(await response.blob());
+    }catch{clip.src=path}
+  }
+  function seek(){
+    if(clip.readyState && !clip.seeking && target!==lastSeek && Math.abs(clip.currentTime-target)>.055){
+      lastSeek=target;
+      clip.currentTime=Math.min(target,clip.duration-.05);
+    }
+  }
+  function preview(time){
+    if(!loading)loadPreview();
+    target=+time.toFixed(1);
+    if(+slider.value!==target)slider.value=target;
+    const label='00:'+String(Math.floor(target)).padStart(2,'0');
+    if(clock.textContent!==label)clock.textContent=label;
+    seek();
+  }
+  clip.addEventListener('loadedmetadata',seek);
+  clip.addEventListener('seeked',seek);
+  slider.addEventListener('input',()=>{pinned=true;preview(+slider.value)});
+  slider.addEventListener('pointerdown',()=>pinned=true);
+  for(const {node} of chapters){
+    node.addEventListener('pointermove',e=>{
+      if(reduce.matches||e.pointerType!=='mouse')return;
+      const rect=node.getBoundingClientRect();
+      node.style.setProperty('--px',(e.clientX-rect.left)+'px');
+      node.style.setProperty('--py',(e.clientY-rect.top)+'px');
+      const shot=e.target.closest('.tech-shots button');
+      if(shot){
+        const r=shot.getBoundingClientRect();
+        shot.style.setProperty('--pan-x',(0.5-(e.clientX-r.left)/r.width)*12+'%');
+        shot.style.setProperty('--pan-y',(0.5-(e.clientY-r.top)/r.height)*10+'%');
+      }
+    },{passive:true});
+    for(const b of node.querySelectorAll('.tech-shots button')) b.addEventListener('pointerleave',()=>{
+      b.style.removeProperty('--pan-x'); b.style.removeProperty('--pan-y');
+    });
+  }
+  reduce.addEventListener('change',XPScroll.request);
+  XPScroll.register('portfolio-reading',({height:h,width:w})=>{
+    if(reduce.matches)return;
+    const updates=[];
+    const set=(node,key,value)=>updates.push(()=>{
+      if(node.style.getPropertyValue(key)!==value)node.style.setProperty(key,value);
+    });
+    function row(el){
+      const y=el.getBoundingClientRect().top/h;
+      const f=cap((1-y)*1.65);
+      set(el,'--read',f.toFixed(3));
+      set(el,'--indent',((1-f)*(w<850?10:32))+'px');
+    }
+    for(const {node,columns,rows,shots} of chapters){
+      const r=node.getBoundingClientRect();
+      if(r.bottom< -100||r.top>h+100)continue;
+      const p=cap((h-r.top)/(h+r.height));
+      const offset=Math.sin(Math.PI*(p-.5));
+      set(node,'--progress',p.toFixed(4));
+      set(node,'--drift',(offset*(w<1050?11:Math.min(w*.04,68))).toFixed(2)+'px');
+      set(node,'--headline',(1-.16*Math.abs(offset)).toFixed(4));
+      for(const col of columns){
+        const hold=w>=1050 && col.offsetHeight < h*.82 && col.offsetHeight+200<r.height;
+        updates.push(()=>col.classList.toggle('hold',hold));
+      }
+      rows.forEach(row);
+      for(const btn of shots){
+        const box=btn.getBoundingClientRect();
+        const t=cap((h-box.top)/(h+box.height));
+        set(btn,'--photo',((t-.5)*12).toFixed(2)+'%');
+      }
+      if(node.id==='bot-stack'){
+        const i=Math.floor(cap((p-.26)*2.1)*2.99);
+        steps.forEach((el,j)=>updates.push(()=>el.toggleAttribute('data-current',i===j)));
+      }
+      if(node.id==='digital-human' && !chosen && !trace.matches(':focus-within')){
+        const bounds=trace.getBoundingClientRect();
+        const phase=w<1050?(h-bounds.top)/(h+bounds.height):(p-.33)*2.9;
+        const i=Math.floor(cap(phase)*2.99);
+        if(!choices[i].checked)updates.push(()=>choices[i].checked=true);
+      }
+      if(node.id==='director-stack' && !pinned && slider!==document.activeElement){
+        const box=clip.getBoundingClientRect();
+        const t=cap((h-box.top)/(h+box.height));
+        if(box.top<h+100&&box.bottom>-100)updates.push(()=>preview(.2+19.45*t));
+      }
+    }
+    for(const item of extras){
+      const box=item.getBoundingClientRect();
+      if(box.top>h+60 || box.bottom< -60)continue;
+      const t=cap((h-box.top)/(h+box.height));
+      set(item,'--read',t.toFixed(3));
+      set(item,'--indent',(Math.pow(2*t-1,2)*(w<850?11:36)).toFixed(2)+'px');
+    }
+    return ()=>updates.forEach(commit=>commit());
+  });
 })();
+

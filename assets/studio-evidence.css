@@ -616,11 +616,6 @@ body.contrasted { --ink:#1d1e20; --bg:#fafafa; --line:#27282a; --red:#dedfe1; ba
 .reel-menu button[aria-current] img { outline:1px solid #ffffff60; } .reel-menu img {flex:none} .reel-shot:first-child img {object-position:24% center} @media(max-width:800px){.reel-shot:first-child img{object-position:20% center}}
 
 @media (prefers-reduced-motion:no-preference){
-  :is(.tech-essay,.field-cases>article)>.field-summary { translate:0 var(--summary-y,0px); }
-  :is(.tech-essay,.field-cases>article)>.field-body { translate:0 var(--details-y,0px); }
-  :is(.tech-essay,.field-cases>article) .field-summary h3 { transform-origin:left center; transform:scale(calc(.89 + .11 * var(--case-reveal,1))); }
-  .tech-shots button { overflow:hidden; }
-  .tech-shots img { transform:scale(calc(1.15 - .15 * var(--case-reveal,1))); }
   .games-chapter .work-sequence { height:430svh; }
 }
 @media (min-width:1100px) and (min-height:850px) {
@@ -629,3 +624,77 @@ body.contrasted { --ink:#1d1e20; --bg:#fafafa; --line:#27282a; --red:#dedfe1; ba
 #work .record-actions button.release-link { background:var(--ink); color:var(--bg); padding:10px 16px; border:0; }
 #work .game-wall-entry [data-film="yiheyuan"] :is(img,video) {object-fit:contain; background:#111;}
 @media(max-width:800px) { .games-chapter .record-actions button.release-link {padding:8px 12px;} }
+
+/* Project reel replaces the old canvas and its sticky spacer. */
+.opening-sequence.motto-only,.opening-sequence.motto-only>.opening{height:auto;min-height:0;position:relative;top:auto;--intro-offset:0px}
+.motto-only .opening>.bit-strip,.motto-only .opening>.display-line{translate:none}
+.tech-essay .tech-steps{border:0;padding:0;max-width:32rem}
+.tech-steps button{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 14px 10px 24px;border-left:1px solid var(--line);font:inherit;text-align:left}
+.tech-steps button::before{content:"";position:absolute;left:-4px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.tech-steps button:after{content:"↗";margin-left:12px}
+.tech-steps :is(button[aria-expanded=true],button:hover,button:focus-visible){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tech-steps button:is(:hover,:focus-visible)::before{scale:1.7}
+.cut-preview{width:min(100%,480px);margin:24px 0 0}
+.cut-preview button{display:block;width:100%;position:relative;overflow:hidden;background:#111;padding:0}
+.cut-preview video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cut-preview button span{position:absolute;bottom:0;left:0;color:white;font:600 14px/1.65 var(--sans);padding:8px 14px;background:#111c}
+.cut-preview figcaption{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.cut-preview figcaption .mono{font-size:12px}
+.cut-preview input{width:100%;min-width:0;cursor:ew-resize;height:36px;accent-color:var(--ink)}
+.tech-shots button[data-image]{overflow:hidden;position:relative;opacity:1}
+.tech-shots button::after{content:attr(aria-label) "　＋";position:absolute;bottom:0;left:0;right:0;text-align:left;padding:30px 12px 12px;background:linear-gradient(transparent,#000b);color:white;font:500 clamp(12px,.84vw,15px)/1.55 var(--sans);opacity:0;translate:0 12px;pointer-events:none}
+.tech-shots button:is(:hover,:focus-visible)::after{opacity:1;translate:none}
+.skill-line dt a{display:inline-flex;gap:10px;align-items:center;color:inherit}
+.skill-line dt a span{font-family:var(--mono);opacity:.6}
+.skill-line dt{margin:0}
+.skill-line{position:relative;padding:10px 14px;margin-left:-14px}
+.skill-line:focus-within dt a,.skill-line:hover dt a{text-decoration:underline;text-underline-offset:4px}
+.field-body details{position:relative}
+.field-body summary:focus-visible,.tech-steps button:focus-visible{outline-offset:3px}
+.field-body summary:is(:hover,:focus-visible),.skill-line:is(:hover,:focus-within),.live-trace label:hover{background-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+.field-body summary:is(:hover,:focus-visible){box-shadow:8px 0 var(--ink) inset}
+.field-body summary:is(:hover,:focus-visible)::after{rotate:90deg}
+.field-body details[open] summary:is(:hover,:focus-visible)::after{rotate:180deg}
+@keyframes read-in{from{translate:0 14px;opacity:.25}}
+@keyframes glide-in{from{transform:translateY(28px);opacity:.5}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ :is(.tech-essay,.field-cases>article){position:relative;isolation:isolate;--progress:0;--drift:0px}
+ :is(.tech-essay,.field-cases>article)::before{content:"";pointer-events:none;position:absolute;inset:0 0 auto;height:3px;background:var(--ink);scale:var(--progress) 1;transform-origin:left}
+ :is(.tech-essay,.field-cases>article)::after{content:"";inset:0;position:absolute;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--px) var(--py),color-mix(in srgb,var(--ink) 5%,transparent),transparent)}
+ @media(hover:hover){:is(.tech-essay,.field-cases>article):hover::after{opacity:1}}
+ :is(.tech-essay,.field-cases>article)>.field-summary,#digital-human>.field-summary{position:relative;top:auto;align-self:start;translate:0 var(--drift)}
+ :is(.tech-essay,.field-cases>article)>.field-body{align-self:start;translate:0 calc(var(--drift) * -.65)}
+ @media(min-width:1050px){
+ :is(.tech-essay,.field-cases>article)>.hold,#digital-human>.hold{position:sticky;top:9vh}
+ }
+ .field-summary h3,.field-stat strong{transform-origin:left center;scale:var(--headline,1);transition:translate .35s}
+ .field-summary h3:hover,.field-stat strong:hover{translate:10px}
+ .field-summary>.mono{translate:calc(var(--drift) * .42) 0}
+ .field-body details::before,.skill-line::before,.experience-timings>div::before{content:"";position:absolute;left:0;top:-1px;width:100%;height:2px;pointer-events:none;background:var(--ink);scale:var(--read,0) 1;transform-origin:left;transition:height .24s}
+ .field-body summary>span{transition:transform .3s}
+ .field-body summary:is(:hover,:focus-visible)>span{transform:translateX(14px)}
+ .field-body details:hover::before{height:4px}
+ .field-body details summary>span,.skill-line>*,.experience-timings>div>*{translate:var(--indent,0px) 0}
+ .field-body details[open] > :not(summary),.trace-results>div>*,dialog[open] :is(.case-panel:not([hidden]),.product-dialog-content)>*{animation:read-in .42s both}
+ .trace-results>div>dl{animation-delay:.08s}
+ .experience-timings>div{position:relative;padding-top:8px}
+ .experience-timings>div:before,.skill-line:before{width:100%;height:1px;opacity:.55}
+ .experience-timings>div:hover,.project-links a:hover{translate:0 -4px}
+ .skill-line:is(:hover,:focus-within) dt span{translate:6px -3px;opacity:1}
+ :is(.skill-line,.skill-line dt span,.tech-steps button,.tech-steps button::before,.tech-steps button::after,.field-body summary,.field-body summary::after,.tech-shots button::after,.live-trace label,.experience-timings>div,.project-links a,.cut-preview button span){transition:background-color .24s,scale .32s,rotate .32s,translate .32s,opacity .32s,padding-inline .32s}
+ .tech-steps button[data-current]{box-shadow:inset 3px 0 var(--ink)}
+ .tech-steps button span{transition:translate .35s}
+ .tech-steps button[data-current] span{translate:7px 0}
+ .tech-steps button[data-current]:before{scale:1.5}
+ .tech-steps button:is(:hover,:focus-visible):after{translate:4px -4px}
+ .tech-shots button img{scale:1.155;translate:var(--pan-x,0%) calc(var(--pan-y,0%) + var(--photo,0%));transition:scale .55s cubic-bezier(.2,.7,.25,1),translate .14s ease-out}
+ .tech-shots button:is(:hover,:focus-visible) img{scale:1.26}
+ .cut-preview button:is(:hover,:focus-visible) span{translate:10px -10px}
+ .live-trace label:hover{translate:0 -3px}
+ @supports(animation-timeline:view()){
+ :is(.project-links>a,.resume-skills h3,.experience-timings>div,.case-panel>*,.product-dialog-content>*:not(.gallery),.resume-download,.contact-chapter a,.field-body details[open]>p,.field-summary>.lead,.trace-results dd,.personal-chapter .experience article>p,.education-row>div){
+ animation:glide-in linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+ }
+}
+@media(max-width:850px){.tech-steps button{padding:7px 10px 7px 15px}.tech-essay .tech-steps small{font-size:12px}.tech-shots button:after{font-size:11px;padding:14px 6px 6px}.field-body summary:is(:hover,:focus-visible){box-shadow:none}}
+
