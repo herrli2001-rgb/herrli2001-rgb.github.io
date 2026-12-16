@@ -722,3 +722,67 @@ body.contrasted { --ink:#1d1e20; --bg:#fafafa; --line:#27282a; --red:#dedfe1; ba
   .project-index>article .record-no{translate:calc(var(--travel,0) * 16px) 0}
   .project-index>article .record-actions{translate:0 calc(var(--travel,0) * -12px)}
 }
+
+/* Contact and evidence links keep the original editorial grid. */
+#contact .contact-email{padding-bottom:10px}
+.contact-github{display:flex;align-items:center;justify-content:center;gap:10px;max-width:94%;width:fit-content;margin:0 auto clamp(28px,3.2vw,56px);font-size:clamp(14px,1.2vw,19px);padding:12px 3px;border-bottom:1px solid var(--line)}
+.contact-github svg{height:1.35em;width:1.35em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.contact-github:is(:hover,:focus-visible){box-shadow:0 2px currentColor}
+.contact-github:is(:hover,:focus-visible) span{translate:4px -4px}
+.measure-area,.copy-link{cursor:pointer}
+.measure-open{position:relative;display:inline-grid;place-items:center;vertical-align:middle;flex:none;margin:0 0 0 8px;padding:0;width:22px;height:22px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 42%,transparent);color:var(--ink);background:transparent;letter-spacing:0;font:400 16px/1 var(--sans)}
+.measure-open::before{content:"+";margin-top:-2px}
+.measure-open::after{content:"";position:absolute;inset:-7px}
+.wall-metric-value .measure-open{align-self:center;margin-left:auto;width:32px;height:32px;font-size:22px}
+.wall-metric-details dd{display:flex;align-items:center}
+.wall-metric-details dd .measure-open{margin-left:12px}
+.measure-area:is(:hover,:focus-within) .measure-open{background:var(--ink);color:var(--bg);rotate:90deg}
+.measure-area:focus-within .measure-open{outline-offset:4px}
+.measure-area:is(:hover,:focus-within) :is(.wall-metric-description,.wall-metric-before,.wall-metric-label span){color:var(--ink)}
+.measure-intro{position:relative}
+.wall-metric-details{position:relative}
+.wall-metric-details::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ink);transform-origin:left;scale:clamp(0,calc(.5 + var(--sweep,1)),1) 1;pointer-events:none}
+:is(.wall-metric-details>div,.product-evidence>div,.field-stat,.result-band>div,.measure-intro,.experience-timings>div).measure-area:is(:hover,:focus-within){background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 5%,transparent)}
+#measure-note{position:fixed;inset:0;margin:auto;width:min(490px,90vw);max-height:86svh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:clamp(22px,3vw,36px);font-family:var(--sans);text-align:left;box-shadow:0 24px 100px #10151933}
+#measure-note::backdrop{background:rgba(20,22,24,.36);backdrop-filter:blur(5px)}
+.note-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:12px;font-size:13px}
+.note-head button{font-size:28px;width:40px;height:40px;padding:0;line-height:1}
+.note-head button:hover{background:var(--ink);color:var(--bg)}
+#measure-title{font:650 clamp(24px,2.1vw,34px)/1.25 var(--sans);letter-spacing:-.035em}
+#measure-copy{font-size:16px;line-height:1.85;margin:20px 0 0}
+#measure-more:not([hidden]){display:inline-block;margin-top:24px;font-size:15px;border-bottom:1px solid currentColor}
+#measure-chart{font-size:14px}
+#measure-chart div{margin:20px 0 7px}
+#measure-chart i{display:block;height:7px;background:var(--ink);transform-origin:left}
+#measure-chart i:first-of-type{opacity:.32}
+@keyframes compare-bars{from{scale:0 1}}
+@media(prefers-reduced-motion:no-preference){
+  .measure-open,.contact-github span,.contact-github,.measure-area,.copy-link,.wall-metric-value strong,.wall-metric-details dd,.field-stat strong{transition:rotate .32s,scale .32s,translate .32s,background .24s,color .24s,box-shadow .24s}
+  #measure-note[open]{animation:read-in .24s both}
+  #measure-note[open] #measure-chart i{animation:compare-bars .56s cubic-bezier(.2,.7,.26,1) both}
+  .wall-metric-value strong{transform-origin:left bottom;transform:translateY(calc(var(--sweep,0) * 9px))}
+  .wall-metric-details>div{translate:0 calc(var(--sweep,0) * -10px)}
+  .wall-metric-details>div+div{translate:0 calc(var(--sweep,0) * -16px)}
+  .measure-intro:is(:hover,:focus-within) strong{scale:1.045;translate:0 -4px}
+  .wall-metric-details>div:is(:hover,:focus-within) dd{translate:5px -3px}
+  @media(hover:hover){
+    .copy-link:hover{translate:5px 0}
+    :is(.field-body p,.product-results li,.product-results p,.experience article p,.editorial-statement>div>p,.about-top>div>p,.bot-introduction p,.case-panel p,.trace-results dd,.tech-essay .lead,.project-index article p){transition:box-shadow .28s,background-color .28s,translate .28s}
+    :is(.field-body p,.product-results li,.product-results p,.experience article p,.editorial-statement>div>p,.about-top>div>p,.bot-introduction p,.case-panel p,.trace-results dd,.tech-essay .lead,.project-index article p):hover{background-color:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:-3px 0 var(--ink);translate:5px 0}
+  }
+}
+@media(max-width:700px){
+  .contact-github{gap:7px;font-size:13px}
+  .wall-metric-value .measure-open{width:26px;height:26px;font-size:19px}
+  .measure-open{margin-left:5px}
+  .wall-metric-details dd .measure-open{margin-left:6px}
+  .field-delta .measure-open{width:19px;height:19px;font-size:14px}
+}
+#contact .contact-github{text-transform:none}
+.project-links>a{--step:3px}
+.inline-note{font:inherit;color:inherit;letter-spacing:inherit;padding:0;text-decoration:underline dotted;text-underline-offset:4px}
+.inline-note:is(:hover,:focus-visible){background:var(--ink);color:var(--bg);text-decoration:none}
+.experience p strong:hover{box-shadow:0 2px var(--ink)}
+@media(prefers-reduced-motion:no-preference){.inline-note{transition:background-color .2s,color .2s}}
+.about-top .about-lede+p{margin-top:clamp(14px,1.45vw,24px)}
+@media(max-width:700px){.about-top .about-lede{font-size:clamp(21px,6.75vw,32px)}.field-delta{display:flex;flex-wrap:wrap;gap:6px 15px}.field-delta>span{white-space:nowrap}}

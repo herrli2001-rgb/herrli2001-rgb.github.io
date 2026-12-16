@@ -45,7 +45,7 @@
   if (aboutLede) {
     aboutLede.innerHTML = aboutLede.innerHTML.replace('李小朋', '<span class="fx-name">' +
       [...'李小朋'].map((letter, index) => `<span class="fx-name-letter" style="--letter-index:${index}">${letter}</span>`).join('') +
-      '<svg viewBox="0 0 260 30" aria-hidden="true"><path pathLength="1" d="M3 20C58 2 110 29 164 13S235 7 256 18M30 26C102 14 173 29 234 22"/></svg></span>');
+      '</span>');
     lines(aboutLede);
   }
   if (about) scene(about, 'about', [...about.children]);

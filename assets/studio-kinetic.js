@@ -765,3 +765,128 @@
   });
 })();
 
+
+
+// Metric notes share a native dialog so the trigger regains focus on close.
+(()=>{
+  const dialog=document.querySelector('#measure-note');
+  if(!dialog)return;
+  const bot='XP BOT', director='XP Director', live='可交互式电商数字人';
+  const entries={
+    pilot:[bot,'首批 5 人试用','从采销日常的查数、对表、写日报开始，先让 5 人试用，再对照任务日志复现问题，逐步扩展到更多业务人员和商家。'],
+    feedback:[bot,'约 40 条反馈','通过产品内的反馈入口收集建议和问题。遇到采集失败、会话冲突或数据口径不一致时，对照日志和版本记录复现，修复后补入回归用例。'],
+    shops:[bot,'400+ 名商家','这是累计使用 XP BOT 的商家数量。商家可以在工作台整理商品资料、处理图片，再完成开店和上品。'],
+    use:[bot,'90% 的用户每天使用','截至 2026 年 12 月 12 日，回看过去 30 天，90% 的用户每天都在使用 XP BOT。这个比例反映持续使用情况，累计服务人数另行统计。'],
+    listing:[bot,'开店与上品','商家在同一个工作台整理商品资料、处理图片和上品。将 7 小时换算成 420 分钟，就能直接比较前后的耗时。',['原来约 7 小时','现在 30 分钟内',30/420]],
+    staff:[bot,'300+ 名业务人员','从首批 5 人试用开始，逐步覆盖质检、发货预警、差评检测、客服与库存检索等日常任务。'],
+    ops:[bot,'B 端业务处理','程序负责重复的数据采集、清洗和核验，Agent 调度任务、解释异常。这里比较的是人均处理时间。',['原来人均约 5 小时','现在人均 1 小时内',1/5]],
+    cost:[bot,'每人每天不超过 7 元','这项记录按单个用户、单日统计 DeepSeek V4.1 Flash 的模型使用成本。固定步骤由程序执行，模型负责理解目标、调度和分析。'],
+    tests:[bot,'100 条黄金测试集','业务人员问卷和资深业务经理的任务各占一半。每条样本记录问题、参考答案和证据片段，分别检查检索、引用和答案。'],
+    critical:[bot,'14 条红线用例','这 14 条包含在 100 条黄金测试集中。首测后把红线用例纳入版本回归，检查新版本是否再次出现已发现的问题。'],
+    edge:[bot,'20 条边界与长尾用例','黄金测试集里保留了 20 条边界与长尾用例。评测同时覆盖单文档、跨文档、多轮追问和证据不足的场景。'],
+    growth:[director,'单月新增 4,200+ 粉丝','这是个人抖音账号的单月增长记录。我用工作台研究选题、拆解脚本、管理分镜，再对照作品表现复盘。'],
+    views:[director,'两条作品各有 200 万+ 播放','两条作品各自的播放量都超过 200 万。复盘时，我会拆开比较选题、镜头时长、字幕和剪辑节奏。'],
+    likes:[director,'单条作品获赞 12 万+','这是个人抖音账号一条作品的点赞记录。制作时我按分镜检查首尾帧，再把画面、字幕和配乐放回时间线上调整。'],
+    adoption:[live,'店铺使用率 74%','商家在开播前关联 SKU、分段讲解脚本和商品原图。开播后，数字人可以根据观众提问切换到相应商品细节。'],
+    uv:[live,'独立访客数平均提升 23%','UV 统计独立访客数。直播间支持观众用弹幕提问，数字人可以暂停讲解、翻转商品、展示原图，再接着讲。'],
+    conversion:[live,'转化率提升 15%','观众追问规格和价格时，先确认对应的 SKU，再匹配规格资料、实时查询价格和库存。接口超时或数据缺失时转人工。'],
+    daily:[bot,'经营日报 · 耗时缩短约 67%','按明确日期采集经营数据，检查缺失与异常，核验后输出日报。每次处理大约节省 40 分钟。',['原来约 60 分钟','现在约 20 分钟',1/3]],
+    query:[bot,'搜索词采集 · 耗时缩短约 95%','将重复的榜单采集交给程序，按日期和范围核验结果。每次采集大约节省 38 分钟。',['原来约 40 分钟','现在约 2 分钟',.05]]
+  };
+  function show(key,origin){
+    const [source,title,copy,chart]=entries[key];
+    const more=dialog.querySelector('#measure-more'), plot=dialog.querySelector('#measure-chart');
+    dialog.querySelector('#measure-source').textContent=source+'　/　数据说明';
+    dialog.querySelector('#measure-title').textContent=title;
+    dialog.querySelector('#measure-copy').textContent=copy;
+    plot.replaceChildren();
+    if(chart)for(let i=0;i<2;i++){
+      const label=document.createElement('div'),bar=document.createElement('i');
+      label.textContent=chart[i];
+      bar.style.width=(i?chart[2]*100:100)+'%';
+      plot.append(label,bar);
+    }
+    const evaluation=['tests','critical','edge'].includes(key);
+    const docs=source===bot && !['query','daily'].includes(key);
+    more.hidden=!!origin.closest('dialog')&&!docs;
+    more.textContent=docs?(evaluation?'查看 RAG 评测方法 ↗':'查看 XP BOT 技术文档 ↗'):source===live?'查看直播互动设计 ↘':source===director?'查看分镜与制作流程 ↘':'查看自动化流程 ↘';
+    more.href=docs?'docs/xp-bot-technical.html'+(evaluation?'#rag-evaluation':''):source===live?'#digital-human':source===director?'#director-stack':'#bot-stack';
+    more.target=docs?'_blank':'_self';
+    more.rel='noopener noreferrer';
+    more.onclick=()=>dialog.close();
+    dialog.showModal();
+  }
+  function bind(area,key,slot){
+    if(!area||!slot||!entries[key])return;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='measure-open';
+    btn.setAttribute('aria-label','查看数据说明，'+entries[key][1]);
+    btn.setAttribute('aria-haspopup','dialog');
+    btn.setAttribute('aria-controls','measure-note');
+    slot.append(btn);
+    area.classList.add('measure-area');
+    area.addEventListener('click',e=>{
+      if(e.target.closest('a,button:not(.measure-open)') || !e.target.closest('.measure-open') && window.getSelection()?.toString())return;
+      if(!e.target.closest('.measure-open'))btn.focus({preventScroll:true});
+      show(key,area);
+    });
+  }
+  const metrics=Array.from(document.querySelectorAll('.wall-metric'));
+  const groups=[['listing','shops','use'],['ops','staff','cost'],['tests','critical','edge'],['growth','views','likes']];
+  metrics.forEach((metric,i)=>{
+    const [main,...sub]=groups[i];
+    const intro=document.createElement('div');
+    intro.className='measure-intro';
+    metric.prepend(intro);
+    intro.append(...metric.querySelectorAll(':scope > p,:scope > h3'));
+    bind(intro,main,intro.querySelector('h3'));
+    metric.querySelectorAll('dl>div').forEach((el,j)=>bind(el,sub[j],el.querySelector('dd')));
+  });
+  const series=[
+    ['.experience-timings>div',['daily','query'],'dt'],
+    ['.result-band>div',groups[3],'span'],
+    ['#bot-product-dialog .product-evidence>div',['staff','shops','use','listing','ops','cost'],'strong'],
+    ['#director-product-dialog .product-evidence>div',groups[3],'strong'],
+    ['.field-stat',['adoption'],'span'],
+    ['.field-delta b',['uv','conversion'],null]
+  ];
+  for(const [selector,keys,slot] of series)document.querySelectorAll(selector).forEach((el,i)=>bind(el,keys[i],slot?el.querySelector(slot):el));
+  document.querySelectorAll('.experience article:first-of-type p strong').forEach((mark,i)=>{
+    const key=['pilot','staff','shops','use','feedback'][i];
+    if(!key)return;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='inline-note';
+    btn.textContent=mark.textContent;
+    btn.setAttribute('aria-haspopup','dialog');
+    btn.setAttribute('aria-controls','measure-note');
+    mark.replaceChildren(btn);
+    btn.addEventListener('click',()=>show(key,mark));
+  });
+  // Let the explanatory copy use the same destination as its existing title.
+  for(const [selector,target] of [['.project-index article','.record-title'],['.skill-line','dt a'],['.tech-essay .field-summary','.tech-links :is(button,a)']]){
+    document.querySelectorAll(selector).forEach(parent=>{
+      const control=parent.querySelector(target);
+      if(!control)return;
+      parent.querySelectorAll(':scope>div>p,:scope>.lead,:scope>dd,:scope>h3').forEach(text=>{
+        text.classList.add('copy-link');
+        text.addEventListener('click',e=>{
+          if(!e.target.closest('a,button')&&!window.getSelection()?.toString())control.click();
+        });
+      });
+    });
+  }
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  XPScroll.register('metric-reading',({height})=>{
+    if(reduced.matches)return;
+    const visible=[];
+    for(const el of metrics){
+      const box=el.getBoundingClientRect();
+      if(box.bottom<0||box.top>height)continue;
+      const progress=(height-box.top)/(height+box.height);
+      visible.push([el,(progress*2-1).toFixed(3)]);
+    }
+    return ()=>visible.forEach(([el,t])=>el.style.setProperty('--sweep',t));
+  });
+})();
